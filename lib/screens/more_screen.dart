@@ -18,7 +18,7 @@ class MoreScreen extends StatelessWidget {
         'icon': Icons.note_alt_rounded,
         'label': 'الملاحظات الخاصة',
         'subtitle': 'مذاكرة، أفكار، اقتباسات',
-        'color': AppTheme.accentCyan,
+        'color': const Color(0xFFd4a853),
         'screen': const StudyNotesHubScreen()
       },
       {
@@ -59,9 +59,19 @@ class MoreScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: AppTheme.bgDark,
+      backgroundColor: const Color(0xFF0d0d0d),
       appBar: AppBar(
-        title: const Text('المزيد'),
+        backgroundColor: const Color(0xFF0d0d0d),
+        elevation: 0,
+        title: const Text(
+          'المزيد',
+          style: TextStyle(
+            color: Color(0xFFd4a853),
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        centerTitle: true,
       ),
       body: SafeArea(
         child: Padding(
@@ -73,9 +83,9 @@ class MoreScreen extends StatelessWidget {
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: AppTheme.bgCard,
+                  color: const Color(0xFF1a1a1a),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withOpacity(0.05)),
+                  border: Border.all(color: const Color(0xFF2a2a2a)),
                 ),
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -95,7 +105,7 @@ class MoreScreen extends StatelessWidget {
                   title: Text(
                     item['label'] as String,
                     style: const TextStyle(
-                      color: AppTheme.textPrimary,
+                      color: Color(0xFFe0e0e0),
                       fontWeight: FontWeight.w600,
                       fontSize: 15,
                     ),
@@ -103,13 +113,13 @@ class MoreScreen extends StatelessWidget {
                   subtitle: Text(
                     item['subtitle'] as String,
                     style: const TextStyle(
-                      color: AppTheme.textMuted,
+                      color: Color(0xFF888888),
                       fontSize: 12,
                     ),
                   ),
                   trailing: const Icon(
                     Icons.arrow_back_ios,
-                    color: AppTheme.textMuted,
+                    color: Color(0xFF888888),
                     size: 16,
                     textDirection: TextDirection.ltr,
                   ),
