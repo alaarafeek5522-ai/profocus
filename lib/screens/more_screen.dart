@@ -6,6 +6,7 @@ import 'achievements_screen.dart';
 import 'focus_mode_screen.dart';
 import 'daily_quote_screen.dart';
 import 'settings_screen.dart';
+import 'study_notes_hub_screen.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -13,6 +14,13 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
+      {
+        'icon': Icons.note_alt_rounded,
+        'label': 'الملاحظات الخاصة',
+        'subtitle': 'مذاكرة، أفكار، اقتباسات',
+        'color': AppTheme.accentCyan,
+        'screen': const StudyNotesHubScreen()
+      },
       {
         'icon': Icons.bar_chart_rounded,
         'label': 'الإحصائيات',

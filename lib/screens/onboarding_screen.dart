@@ -15,6 +15,7 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
+  final TextEditingController _nameController = TextEditingController();
 
   final List<Map<String, dynamic>> _pages = [
     {
@@ -46,93 +47,99 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void dispose() {
     _pageController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final isNamePage = _currentPage == _pages.length;
+
     return Scaffold(
       backgroundColor: AppTheme.bgDark,
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                onPageChanged: (index) => setState(() => _currentPage = index),
-                itemCount: _pages.length,
-                itemBuilder: (context, index) {
-                  final page = _pages[index];
-                  return Padding(
-                    padding: const EdgeInsets.all(40),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 140,
-                          height: 140,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              colors: [
-                                (page['color'] as Color).withOpacity(0.3),
-                                (page['color'] as Color).withOpacity(0.1),
-                              ],
-                            ),
+              child: isNamePage
+                  ? _buildNamePage()
+                  : PageView.builder(
+                      controller: _pageController,
+                      onPageChanged: (index) => setState(() => _currentPage = index),
+                      itemCount: _pages.length,
+                      itemBuilder: (context, index) {
+                        final page = _pages[index];
+                        return Padding(
+                          padding: const EdgeInsets.all(40),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 140,
+                                height: 140,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      (page['color'] as Color).withOpacity(0.3),
+                                      (page['color'] as Color).withOpacity(0.1),
+                                    ],
+                                  ),
+                                ),
+                                child: Icon(
+                                  page['icon'] as IconData,
+                                  color: page['color'] as Color,
+                                  size: 64,
+                                ),
+                              ).animate().scale(delay: 100.ms),
+                              const SizedBox(height: 40),
+                              Text(
+                                page['title'] as String,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: AppTheme.textPrimary,
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ).animate().fadeIn(delay: 200.ms).slideY(),
+                              const SizedBox(height: 16),
+                              Text(
+                                page['desc'] as String,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: AppTheme.textSecondary,
+                                  fontSize: 16,
+                                  height: 1.6,
+                                ),
+                              ).animate().fadeIn(delay: 300.ms).slideY(),
+                            ],
                           ),
-                          child: Icon(
-                            page['icon'] as IconData,
-                            color: page['color'] as Color,
-                            size: 64,
-                          ),
-                        ).animate().scale(delay: 100.ms),
-                        const SizedBox(height: 40),
-                        Text(
-                          page['title'] as String,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppTheme.textPrimary,
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ).animate().fadeIn(delay: 200.ms).slideY(),
-                        const SizedBox(height: 16),
-                        Text(
-                          page['desc'] as String,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppTheme.textSecondary,
-                            fontSize: 16,
-                            height: 1.6,
-                          ),
-                        ).animate().fadeIn(delay: 300.ms).slideY(),
-                      ],
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
             Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(_pages.length, (index) {
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: _currentPage == index ? 28 : 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: _currentPage == index
-                              ? AppTheme.primaryPurple
-                              : AppTheme.textMuted,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      );
-                    }),
-                  ),
+                  if (!isNamePage)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(_pages.length + 1, (index) {
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: _currentPage == index ? 28 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: _currentPage == index
+                                ? AppTheme.primaryPurple
+                                : AppTheme.textMuted,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        );
+                      }),
+                    ),
                   const SizedBox(height: 32),
                   GestureDetector(
                     onTap: () {
@@ -141,11 +148,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           duration: const Duration(milliseconds: 400),
                           curve: Curves.easeInOut,
                         );
+                      } else if (_currentPage == _pages.length - 1) {
+                        setState(() => _currentPage = _pages.length);
                       } else {
-                        context.read<SettingsProvider>().setOnboardingDone(true);
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(builder: (_) => const MainNavigation()),
-                        );
+                        if (_nameController.text.isNotEmpty) {
+                          context.read<SettingsProvider>().setUserName(_nameController.text);
+                          context.read<SettingsProvider>().setOnboardingDone(true);
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(builder: (_) => const MainNavigation()),
+                          );
+                        }
                       }
                     },
                     child: Container(
@@ -168,7 +180,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            _currentPage < _pages.length - 1 ? 'التالي' : 'ابدأ الآن',
+                            isNamePage ? 'ابدأ الآن' : (_currentPage < _pages.length - 1 ? 'التالي' : 'التالي'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
@@ -177,9 +189,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           const SizedBox(width: 8),
                           Icon(
-                            _currentPage < _pages.length - 1
-                                ? Icons.arrow_forward
-                                : Icons.play_arrow,
+                            isNamePage ? Icons.play_arrow : Icons.arrow_forward,
                             color: Colors.white,
                           ),
                         ],
@@ -191,6 +201,82 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildNamePage() {
+    return Padding(
+      padding: const EdgeInsets.all(40),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 140,
+            height: 140,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [
+                  AppTheme.accentCyan.withOpacity(0.3),
+                  AppTheme.accentCyan.withOpacity(0.1),
+                ],
+              ),
+            ),
+            child: const Icon(
+              Icons.person,
+              color: AppTheme.accentCyan,
+              size: 64,
+            ),
+          ).animate().scale(),
+          const SizedBox(height: 40),
+          const Text(
+            'ما اسمك؟',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTheme.textPrimary,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+            ),
+          ).animate().fadeIn().slideY(),
+          const SizedBox(height: 16),
+          const Text(
+            'سنستخدم اسمك لتخصيص تجربتك في التطبيق',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTheme.textSecondary,
+              fontSize: 16,
+              height: 1.6,
+            ),
+          ).animate().fadeIn(delay: 100.ms),
+          const SizedBox(height: 40),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: AppTheme.bgCard,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppTheme.primaryPurple.withOpacity(0.3)),
+            ),
+            child: TextField(
+              controller: _nameController,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppTheme.textPrimary,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+              ),
+              decoration: const InputDecoration(
+                hintText: 'اكتب اسمك هنا',
+                hintStyle: TextStyle(
+                  color: AppTheme.textMuted,
+                  fontSize: 18,
+                ),
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(vertical: 20),
+              ),
+            ),
+          ).animate().fadeIn(delay: 200.ms),
+        ],
       ),
     );
   }

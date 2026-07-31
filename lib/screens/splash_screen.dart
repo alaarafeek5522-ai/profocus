@@ -6,6 +6,7 @@ import '../providers/task_provider.dart';
 import '../providers/note_provider.dart';
 import '../providers/achievement_provider.dart';
 import '../providers/settings_provider.dart';
+import '../providers/study_note_provider.dart';
 import 'onboarding_screen.dart';
 import 'main_navigation.dart';
 
@@ -54,12 +55,14 @@ class _SplashScreenState extends State<SplashScreen>
     final noteProvider = context.read<NoteProvider>();
     final achievementProvider = context.read<AchievementProvider>();
     final settingsProvider = context.read<SettingsProvider>();
+    final studyNoteProvider = context.read<StudyNoteProvider>();
 
     await Future.wait([
       taskProvider.loadTasks(),
       noteProvider.loadNotes(),
       achievementProvider.loadAchievements(),
       settingsProvider.loadSettings(),
+      studyNoteProvider.loadNotes(),
     ]);
 
     await Future.delayed(const Duration(milliseconds: 1500));
