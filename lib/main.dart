@@ -6,6 +6,7 @@ import 'providers/task_provider.dart';
 import 'providers/note_provider.dart';
 import 'providers/achievement_provider.dart';
 import 'providers/timer_provider.dart';
+import 'providers/settings_provider.dart';
 import 'screens/splash_screen.dart';
 
 void main() {
@@ -35,6 +36,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => NoteProvider()),
         ChangeNotifierProvider(create: (_) => AchievementProvider()),
         ChangeNotifierProvider(create: (_) => TimerProvider()),
+        ChangeNotifierProvider(create: (_) => SettingsProvider()),
       ],
       child: MaterialApp(
         title: 'ProFocus',

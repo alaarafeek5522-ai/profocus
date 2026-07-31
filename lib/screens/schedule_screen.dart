@@ -1,187 +1,300 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:intl/intl.dart';
 import '../theme/app_theme.dart';
+import '../providers/task_provider.dart';
+import '../models/task_model.dart';
+import 'home_screen.dart' show HomeScreen;
 
-class ScheduleScreen extends StatelessWidget {
+class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
 
   @override
+  State<ScheduleScreen> createState() => _ScheduleScreenState();
+}
+
+class _ScheduleScreenState extends State<ScheduleScreen> {
+  DateTime _selectedDate = DateTime.now();
+
+  List<DateTime> get _weekDays {
+    final now = DateTime.now();
+    final startOfWeek = now.subtract(Duration(days: now.weekday % 7));
+    return List.generate(7, (i) => startOfWeek.add(Duration(days: i)));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final scheduleItems = [
-      {'time': '10:00', 'title': 'مراجعة الرياضيات', 'duration': '60 دقيقة', 'isDone': true, 'icon': Icons.calculate},
-      {'time': '11:30', 'title': 'حل تمارين الفيزياء', 'duration': '60 دقيقة', 'isDone': true, 'icon': Icons.science},
-      {'time': '01:30', 'title': 'استراحة وغداء', 'duration': '45 دقيقة', 'isDone': false, 'icon': Icons.restaurant, 'isBreak': true},
-      {'time': '02:30', 'title': 'قراءة الفصل الثالث', 'duration': '60 دقيقة', 'isDone': false, 'icon': Icons.menu_book},
-      {'time': '04:00', 'title': 'ملخص درس التاريخ', 'duration': '45 دقيقة', 'isDone': false, 'icon': Icons.history},
-      {'time': '06:00', 'title': 'ممارسة الرياضة', 'duration': '30 دقيقة', 'isDone': false, 'icon': Icons.fitness_center},
-    ];
+    return Consumer<TaskProvider>(
+      builder: (context, taskProvider, child) {
+        final tasks = taskProvider.tasks;
+        final completed = taskProvider.completedCount;
+        final total = taskProvider.totalCount;
+        final rate = total > 0 ? completed / total : 0.0;
 
-    return Scaffold(
-      backgroundColor: AppTheme.bgDark,
-      appBar: AppBar(
-        title: const Text('خطة اليوم'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.calendar_today_outlined),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              // Date Header
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: AppTheme.bgCard,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withOpacity(0.05)),
-                ),
-                child: Column(
-                  children: [
-                    const Text(
-                      'الأربعاء، 29 مايو 2024',
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _buildDayItem('27', 'اثنين', false),
-                        _buildDayItem('28', 'ثلاثاء', false),
-                        _buildDayItem('29', 'أربعاء', true),
-                        _buildDayItem('30', 'خميس', false),
-                        _buildDayItem('31', 'جمعة', false),
-                      ],
-                    ),
-                  ],
-                ),
-              ).animate().fadeIn(),
-
-              const SizedBox(height: 16),
-
-              // Motivation Banner
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  image: DecorationImage(
-                    image: const NetworkImage('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400'),
-                    fit: BoxFit.cover,
-                    colorFilter: ColorFilter.mode(
-                      Colors.black.withOpacity(0.55),
-                      BlendMode.darken,
-                    ),
-                  ),
-                ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'لا تتوقف عندما تتعب.',
-                      style: TextStyle(
-                        color: AppTheme.accentOrange,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'توقف عندما تنتهي.',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ).animate().fadeIn(delay: 100.ms),
-
-              const SizedBox(height: 20),
-
-              // Timeline
-              Expanded(
-                child: ListView.builder(
-                  itemCount: scheduleItems.length,
-                  itemBuilder: (context, index) {
-                    final item = scheduleItems[index];
-                    return _buildTimelineItem(
-                      item['time'] as String,
-                      item['title'] as String,
-                      item['duration'] as String,
-                      item['isDone'] as bool,
-                      item['icon'] as IconData,
-                      index == scheduleItems.length - 1,
-                      isBreak: item['isBreak'] as bool? ?? false,
-                    ).animate().fadeIn(delay: (index * 100).ms).slideX();
-                  },
-                ),
+        return Scaffold(
+          backgroundColor: AppTheme.bgDark,
+          appBar: AppBar(
+            title: const Text('خطة اليوم'),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios),
+              onPressed: () => Navigator.pop(context),
+            ),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.calendar_today_outlined),
+                onPressed: () {},
               ),
             ],
           ),
-        ),
-      ),
-      floatingActionButton: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppTheme.primaryPurple, AppTheme.accentPink],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.primaryPurple.withOpacity(0.4),
-              blurRadius: 20,
+          body: SafeArea(
+            child: RefreshIndicator(
+              color: AppTheme.primaryPurple,
+              backgroundColor: AppTheme.bgCard,
+              onRefresh: () async => await taskProvider.loadTasks(),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    // Date Header
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: AppTheme.bgCard,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withOpacity(0.05)),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            DateFormat('EEEE، d MMMM yyyy', 'ar').format(DateTime.now()),
+                            style: const TextStyle(
+                              color: AppTheme.textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: _weekDays.map((day) {
+                              final isSelected = day.day == _selectedDate.day &&
+                                  day.month == _selectedDate.month;
+                              return GestureDetector(
+                                onTap: () => setState(() => _selectedDate = day),
+                                child: Container(
+                                  width: 48,
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? AppTheme.primaryPurple : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: isSelected
+                                        ? null
+                                        : Border.all(color: Colors.white.withOpacity(0.08)),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        '${day.day}',
+                                        style: TextStyle(
+                                          color: isSelected ? Colors.white : AppTheme.textPrimary,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        DateFormat('E', 'ar').format(day),
+                                        style: TextStyle(
+                                          color: isSelected
+                                              ? Colors.white.withOpacity(0.8)
+                                              : AppTheme.textMuted,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
+                    ).animate().fadeIn(),
+
+                    const SizedBox(height: 16),
+
+                    // Progress Banner
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          colors: [
+                            AppTheme.primaryPurple.withOpacity(0.3),
+                            AppTheme.accentPink.withOpacity(0.2),
+                          ],
+                        ),
+                        border: Border.all(color: AppTheme.primaryPurple.withOpacity(0.2)),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 50,
+                            height: 50,
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryPurple.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(
+                              rate >= 1.0 ? Icons.emoji_events : Icons.local_fire_department,
+                              color: rate >= 1.0 ? AppTheme.accentOrange : AppTheme.primaryPurple,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  rate >= 1.0 ? 'أداء ممتاز! 🎉' : 'استمر في التقدم',
+                                  style: const TextStyle(
+                                    color: AppTheme.textPrimary,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '$completed من $total مهام مكتملة',
+                                  style: const TextStyle(
+                                    color: AppTheme.textSecondary,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (rate > 0)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: AppTheme.accentGreen.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                '${(rate * 100).toInt()}%',
+                                style: const TextStyle(
+                                  color: AppTheme.accentGreen,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ).animate().fadeIn(delay: 100.ms),
+
+                    const SizedBox(height: 20),
+
+                    // Filter Chips
+                    Row(
+                      children: [
+                        _buildFilterChip('الكل', taskProvider.tasks.length, AppTheme.primaryPurple),
+                        const SizedBox(width: 8),
+                        _buildFilterChip('متبقية', taskProvider.pendingTasks.length, AppTheme.accentOrange),
+                        const SizedBox(width: 8),
+                        _buildFilterChip('مكتملة', taskProvider.completedTasks.length, AppTheme.accentGreen),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Tasks Timeline
+                    Expanded(
+                      child: tasks.isEmpty
+                          ? Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 80,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.primaryPurple.withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    child: const Icon(Icons.calendar_today, color: AppTheme.primaryPurple, size: 36),
+                                  ),
+                                  const SizedBox(height: 20),
+                                  const Text(
+                                    'لا توجد مهام',
+                                    style: TextStyle(
+                                      color: AppTheme.textPrimary,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  const Text(
+                                    'أضف مهامك الأولى من الشاشة الرئيسية',
+                                    style: TextStyle(
+                                      color: AppTheme.textMuted,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ).animate().fadeIn()
+                          : ListView.builder(
+                              itemCount: tasks.length,
+                              itemBuilder: (context, index) {
+                                final task = tasks[index];
+                                return _buildTimelineItem(task, index, tasks.length - 1);
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ],
-        ),
-        child: FloatingActionButton(
-          onPressed: () {},
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          child: const Icon(Icons.add, color: Colors.white),
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildDayItem(String day, String label, bool isSelected) {
+  Widget _buildFilterChip(String label, int count, Color color) {
     return Container(
-      width: 52,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: isSelected ? AppTheme.primaryPurple : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        border: isSelected
-            ? null
-            : Border.all(color: Colors.white.withOpacity(0.08)),
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.3)),
       ),
-      child: Column(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            day,
-            style: TextStyle(
-              color: isSelected ? Colors.white : AppTheme.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
           Text(
             label,
             style: TextStyle(
-              color: isSelected ? Colors.white.withOpacity(0.8) : AppTheme.textMuted,
-              fontSize: 11,
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              '$count',
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -189,32 +302,21 @@ class ScheduleScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTimelineItem(
-    String time,
-    String title,
-    String duration,
-    bool isDone,
-    IconData icon,
-    bool isLast, {
-    bool isBreak = false,
-  }) {
+  Widget _buildTimelineItem(Task task, int index, int lastIndex) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Time Column
         SizedBox(
           width: 50,
           child: Text(
-            time,
+            task.time == 'غير محدد' ? '--:--' : task.time.split(' ').last,
             style: const TextStyle(
               color: AppTheme.textSecondary,
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
-
-        // Timeline Line & Dot
         Column(
           children: [
             Container(
@@ -222,27 +324,24 @@ class ScheduleScreen extends StatelessWidget {
               height: 14,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDone ? AppTheme.accentGreen : (isBreak ? AppTheme.accentOrange : AppTheme.primaryPurple),
+                color: task.isCompleted ? AppTheme.accentGreen : AppTheme.primaryPurple,
                 border: Border.all(
                   color: AppTheme.bgDark,
                   width: 3,
                 ),
               ),
             ),
-            if (!isLast)
+            if (index < lastIndex)
               Container(
                 width: 2,
                 height: 70,
-                color: isDone
+                color: task.isCompleted
                     ? AppTheme.accentGreen.withOpacity(0.3)
                     : AppTheme.bgCardLight,
               ),
           ],
         ),
-
         const SizedBox(width: 14),
-
-        // Content
         Expanded(
           child: Container(
             margin: const EdgeInsets.only(bottom: 14),
@@ -251,9 +350,9 @@ class ScheduleScreen extends StatelessWidget {
               color: AppTheme.bgCard,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: isDone
+                color: task.isCompleted
                     ? AppTheme.accentGreen.withOpacity(0.2)
-                    : (isBreak ? AppTheme.accentOrange.withOpacity(0.2) : Colors.white.withOpacity(0.05)),
+                    : Colors.white.withOpacity(0.05),
               ),
             ),
             child: Row(
@@ -262,12 +361,12 @@ class ScheduleScreen extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: (isDone ? AppTheme.accentGreen : (isBreak ? AppTheme.accentOrange : AppTheme.primaryPurple)).withOpacity(0.15),
+                    color: (task.isCompleted ? AppTheme.accentGreen : AppTheme.primaryPurple).withOpacity(0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    icon,
-                    color: isDone ? AppTheme.accentGreen : (isBreak ? AppTheme.accentOrange : AppTheme.primaryPurple),
+                    task.isCompleted ? Icons.check : Icons.circle_outlined,
+                    color: task.isCompleted ? AppTheme.accentGreen : AppTheme.primaryPurple,
                     size: 20,
                   ),
                 ),
@@ -277,18 +376,18 @@ class ScheduleScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        task.title,
                         style: TextStyle(
                           color: AppTheme.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          decoration: isDone ? TextDecoration.lineThrough : null,
+                          decoration: task.isCompleted ? TextDecoration.lineThrough : null,
                           decorationColor: AppTheme.textMuted,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        duration,
+                        task.category,
                         style: const TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 12,
@@ -297,7 +396,7 @@ class ScheduleScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (isDone)
+                if (task.isCompleted)
                   Container(
                     width: 28,
                     height: 28,
@@ -321,6 +420,6 @@ class ScheduleScreen extends StatelessWidget {
           ),
         ),
       ],
-    );
+    ).animate().fadeIn(delay: (index * 80).ms).slideX();
   }
 }

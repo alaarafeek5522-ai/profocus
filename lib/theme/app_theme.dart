@@ -65,5 +65,11 @@ class AppTheme {
         fontWeight: FontWeight.w600,
       ),
     ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: bgCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
   );
 }

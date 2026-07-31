@@ -9,6 +9,8 @@ class CustomCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? color;
   final Gradient? gradient;
+  final double borderRadius;
+  final List<BoxShadow>? boxShadow;
 
   const CustomCard({
     super.key,
@@ -19,6 +21,8 @@ class CustomCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.gradient,
+    this.borderRadius = 20,
+    this.boxShadow,
   });
 
   @override
@@ -32,8 +36,9 @@ class CustomCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: color ?? AppTheme.bgCard,
           gradient: gradient,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(color: Colors.white.withOpacity(0.05)),
+          boxShadow: boxShadow,
         ),
         child: child,
       ),

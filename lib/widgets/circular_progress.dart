@@ -8,6 +8,7 @@ class CircularProgress extends StatelessWidget {
   final String subtitle;
   final double radius;
   final double lineWidth;
+  final Color? progressColor;
 
   const CircularProgress({
     super.key,
@@ -16,6 +17,7 @@ class CircularProgress extends StatelessWidget {
     required this.subtitle,
     this.radius = 60,
     this.lineWidth = 8,
+    this.progressColor,
   });
 
   @override
@@ -42,7 +44,7 @@ class CircularProgress extends StatelessWidget {
           ),
         ),
       ),
-      progressColor: AppTheme.primaryPurple,
+      progressColor: progressColor ?? AppTheme.primaryPurple,
       backgroundColor: AppTheme.bgCardLight,
       circularStrokeCap: CircularStrokeCap.round,
       animation: true,

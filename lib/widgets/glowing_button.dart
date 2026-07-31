@@ -6,6 +6,9 @@ class GlowingButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onPressed;
   final bool isOutlined;
+  final double? width;
+  final double height;
+  final Gradient? gradient;
 
   const GlowingButton({
     super.key,
@@ -13,6 +16,9 @@ class GlowingButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.isOutlined = false,
+    this.width,
+    this.height = 56,
+    this.gradient,
   });
 
   @override
@@ -20,15 +26,17 @@ class GlowingButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
+        width: width,
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 36),
         decoration: BoxDecoration(
           gradient: isOutlined
               ? null
-              : const LinearGradient(
+              : (gradient ?? const LinearGradient(
                   colors: [AppTheme.primaryPurple, AppTheme.accentPink],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                ),
+                )),
           borderRadius: BorderRadius.circular(18),
           border: isOutlined
               ? Border.all(color: AppTheme.primaryPurple, width: 2)
@@ -45,6 +53,7 @@ class GlowingButton extends StatelessWidget {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, color: Colors.white, size: 20),
             const SizedBox(width: 10),

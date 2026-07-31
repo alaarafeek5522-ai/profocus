@@ -25,45 +25,55 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               icon: const Icon(Icons.arrow_back_ios),
               onPressed: () => Navigator.pop(context),
             ),
+            actions: [
+              Container(
+                margin: const EdgeInsets.only(right: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppTheme.accentOrange.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star, color: AppTheme.accentOrange, size: 16),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${achProvider.totalXP} XP',
+                      style: const TextStyle(
+                        color: AppTheme.accentOrange,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: achProvider.achievements.isEmpty
-                  ? Center(
-                      child: _buildEmptyState(
-                        icon: Icons.emoji_events_outlined,
-                        title: 'لا توجد إنجازات',
-                        subtitle: 'أكمل مهامك وتحدياتك لكسب الإنجازات',
+            child: RefreshIndicator(
+              color: AppTheme.primaryPurple,
+              backgroundColor: AppTheme.bgCard,
+              onRefresh: () async => await achProvider.loadAchievements(),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: achProvider.achievements.isEmpty
+                    ? Center(
+                        child: _buildEmptyState(
+                          icon: Icons.emoji_events_outlined,
+                          title: 'لا توجد إنجازات',
+                          subtitle: 'أكمل مهامك وتحدياتك لكسب الإنجازات',
+                        ),
+                      ).animate().fadeIn()
+                    : ListView.builder(
+                        itemCount: achProvider.achievements.length,
+                        itemBuilder: (context, index) {
+                          final ach = achProvider.achievements[index];
+                          return _buildAchievementItem(ach, index);
+                        },
                       ),
-                    ).animate().fadeIn()
-                  : ListView.builder(
-                      itemCount: achProvider.achievements.length,
-                      itemBuilder: (context, index) {
-                        final ach = achProvider.achievements[index];
-                        return _buildAchievementItem(ach, index);
-                      },
-                    ),
-            ),
-          ),
-          floatingActionButton: Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppTheme.primaryPurple, AppTheme.accentPink],
               ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.primaryPurple.withOpacity(0.4),
-                  blurRadius: 20,
-                ),
-              ],
-            ),
-            child: FloatingActionButton(
-              onPressed: () => _showAddAchievementDialog(context, achProvider),
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              child: const Icon(Icons.add, color: Colors.white),
             ),
           ),
         );
@@ -111,6 +121,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   }
 
   Widget _buildAchievementItem(Achievement ach, int index) {
+    final progress = ach.target > 0 ? ach.progress / ach.target : 0.0;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -122,6 +134,14 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               ? AppTheme.accentGreen.withOpacity(0.2)
               : Colors.white.withOpacity(0.05),
         ),
+        boxShadow: ach.isCompleted
+            ? [
+                BoxShadow(
+                  color: AppTheme.accentGreen.withOpacity(0.1),
+                  blurRadius: 10,
+                ),
+              ]
+            : null,
       ),
       child: Row(
         children: [
@@ -145,13 +165,35 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  ach.title,
-                  style: const TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      ach.title,
+                      style: TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (ach.isCompleted) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppTheme.accentGreen.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'مكتمل',
+                          style: TextStyle(
+                            color: AppTheme.accentGreen,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -165,7 +207,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
-                    value: ach.progress / ach.target,
+                    value: progress.clamp(0.0, 1.0),
                     backgroundColor: AppTheme.bgCardLight,
                     valueColor: AlwaysStoppedAnimation(
                       ach.isCompleted ? AppTheme.accentGreen : AppTheme.primaryPurple,
@@ -174,12 +216,25 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  '${ach.progress}/${ach.target}',
-                  style: const TextStyle(
-                    color: AppTheme.textMuted,
-                    fontSize: 11,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${ach.progress}/${ach.target}',
+                      style: const TextStyle(
+                        color: AppTheme.textMuted,
+                        fontSize: 11,
+                      ),
+                    ),
+                    Text(
+                      ach.reward,
+                      style: TextStyle(
+                        color: ach.isCompleted ? AppTheme.accentOrange : AppTheme.textMuted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -216,142 +271,12 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         return Icons.menu_book;
       case 'local_fire_department':
         return Icons.local_fire_department;
+      case 'timer':
+        return Icons.timer;
+      case 'star':
+        return Icons.star;
       default:
         return Icons.star;
     }
-  }
-
-  void _showAddAchievementDialog(BuildContext context, AchievementProvider provider) {
-    final titleController = TextEditingController();
-    final descController = TextEditingController();
-    final targetController = TextEditingController(text: '10');
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppTheme.bgCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      isScrollControlled: true,
-      builder: (context) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-            left: 20,
-            right: 20,
-            top: 20,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppTheme.textMuted,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'إضافة تحدي جديد',
-                style: TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: titleController,
-                style: const TextStyle(color: AppTheme.textPrimary),
-                decoration: InputDecoration(
-                  hintText: 'عنوان التحدي',
-                  hintStyle: const TextStyle(color: AppTheme.textMuted),
-                  filled: true,
-                  fillColor: AppTheme.bgDark,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.all(16),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: descController,
-                style: const TextStyle(color: AppTheme.textPrimary),
-                decoration: InputDecoration(
-                  hintText: 'وصف التحدي',
-                  hintStyle: const TextStyle(color: AppTheme.textMuted),
-                  filled: true,
-                  fillColor: AppTheme.bgDark,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.all(16),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: targetController,
-                style: const TextStyle(color: AppTheme.textPrimary),
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  hintText: 'الهدف (رقم)',
-                  hintStyle: const TextStyle(color: AppTheme.textMuted),
-                  filled: true,
-                  fillColor: AppTheme.bgDark,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.all(16),
-                ),
-              ),
-              const SizedBox(height: 20),
-              GestureDetector(
-                onTap: () {
-                  if (titleController.text.isNotEmpty && targetController.text.isNotEmpty) {
-                    provider.addAchievement(Achievement(
-                      id: DateTime.now().millisecondsSinceEpoch.toString(),
-                      title: titleController.text,
-                      description: descController.text,
-                      icon: 'emoji_events',
-                      target: int.tryParse(targetController.text) ?? 10,
-                      reward: 'شارة',
-                    ));
-                    Navigator.pop(context);
-                  }
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.primaryPurple, AppTheme.accentPink],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'إضافة',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 }

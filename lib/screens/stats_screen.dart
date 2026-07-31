@@ -15,6 +15,7 @@ class StatsScreen extends StatelessWidget {
         final total = taskProvider.totalCount;
         final completed = taskProvider.completedCount;
         final rate = total > 0 ? completed / total : 0.0;
+        final weeklyStats = taskProvider.weeklyStats;
 
         return Scaffold(
           backgroundColor: AppTheme.bgDark,
@@ -26,184 +27,204 @@ class StatsScreen extends StatelessWidget {
             ),
           ),
           body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: total == 0
-                  ? Center(
-                      child: _buildEmptyState(
-                        icon: Icons.bar_chart_outlined,
-                        title: 'لا توجد إحصائيات',
-                        subtitle: 'أكمل بعض المهام لرؤية تقدمك',
-                      ),
-                    ).animate().fadeIn()
-                  : CustomScrollView(
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: Column(
-                            children: [
-                              // Summary Cards
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildSummaryCard(
-                                      'إجمالي المهام',
-                                      total.toString(),
-                                      AppTheme.primaryPurple,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: _buildSummaryCard(
-                                      'المكتملة',
-                                      completed.toString(),
-                                      AppTheme.accentGreen,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: _buildSummaryCard(
-                                      'النسبة',
-                                      '${(rate * 100).toInt()}%',
-                                      AppTheme.accentOrange,
-                                    ),
-                                  ),
-                                ],
-                              ).animate().fadeIn(),
-
-                              const SizedBox(height: 24),
-
-                              // Bar Chart
-                              Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.bgCard,
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(color: Colors.white.withOpacity(0.05)),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+            child: RefreshIndicator(
+              color: AppTheme.primaryPurple,
+              backgroundColor: AppTheme.bgCard,
+              onRefresh: () async => await taskProvider.loadTasks(),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: total == 0
+                    ? Center(
+                        child: _buildEmptyState(
+                          icon: Icons.bar_chart_outlined,
+                          title: 'لا توجد إحصائيات',
+                          subtitle: 'أكمل بعض المهام لرؤية تقدمك',
+                        ),
+                      ).animate().fadeIn()
+                    : CustomScrollView(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Column(
+                              children: [
+                                Row(
                                   children: [
-                                    const Text(
-                                      'تقدمك',
-                                      style: TextStyle(
-                                        color: AppTheme.textPrimary,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
+                                    Expanded(
+                                      child: _buildSummaryCard(
+                                        'إجمالي المهام',
+                                        total.toString(),
+                                        AppTheme.primaryPurple,
+                                        Icons.assignment,
                                       ),
                                     ),
-                                    const SizedBox(height: 20),
-                                    SizedBox(
-                                      height: 180,
-                                      child: BarChart(
-                                        BarChartData(
-                                          gridData: const FlGridData(show: false),
-                                          borderData: FlBorderData(show: false),
-                                          titlesData: FlTitlesData(
-                                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                            bottomTitles: AxisTitles(
-                                              sideTitles: SideTitles(
-                                                showTitles: true,
-                                                getTitlesWidget: (value, meta) {
-                                                  return Padding(
-                                                    padding: const EdgeInsets.only(top: 8),
-                                                    child: Text(
-                                                      'يوم ${value.toInt() + 1}',
-                                                      style: const TextStyle(
-                                                        color: AppTheme.textMuted,
-                                                        fontSize: 10,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: _buildSummaryCard(
+                                        'المكتملة',
+                                        completed.toString(),
+                                        AppTheme.accentGreen,
+                                        Icons.check_circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: _buildSummaryCard(
+                                        'النسبة',
+                                        '${(rate * 100).toInt()}%',
+                                        rate >= 0.7 ? AppTheme.accentGreen : rate >= 0.4 ? AppTheme.accentOrange : AppTheme.accentRed,
+                                        Icons.trending_up,
+                                      ),
+                                    ),
+                                  ],
+                                ).animate().fadeIn(),
+
+                                const SizedBox(height: 24),
+
+                                Container(
+                                  padding: const EdgeInsets.all(20),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.bgCard,
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(color: Colors.white.withOpacity(0.05)),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'تقدمك الأسبوعي',
+                                        style: TextStyle(
+                                          color: AppTheme.textPrimary,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                      SizedBox(
+                                        height: 180,
+                                        child: weeklyStats.isEmpty
+                                            ? const Center(
+                                                child: Text(
+                                                  'لا توجد بيانات كافية',
+                                                  style: TextStyle(color: AppTheme.textMuted),
+                                                ),
+                                              )
+                                            : BarChart(
+                                                BarChartData(
+                                                  gridData: const FlGridData(show: false),
+                                                  borderData: FlBorderData(show: false),
+                                                  titlesData: FlTitlesData(
+                                                    leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                                    bottomTitles: AxisTitles(
+                                                      sideTitles: SideTitles(
+                                                        showTitles: true,
+                                                        getTitlesWidget: (value, meta) {
+                                                          final keys = weeklyStats.keys.toList();
+                                                          if (value.toInt() < keys.length) {
+                                                            return Padding(
+                                                              padding: const EdgeInsets.only(top: 8),
+                                                              child: Text(
+                                                                keys[value.toInt()],
+                                                                style: const TextStyle(
+                                                                  color: AppTheme.textMuted,
+                                                                  fontSize: 10,
+                                                                ),
+                                                              ),
+                                                            );
+                                                          }
+                                                          return const SizedBox.shrink();
+                                                        },
                                                       ),
                                                     ),
-                                                  );
-                                                },
+                                                  ),
+                                                  barGroups: weeklyStats.entries.toList().asMap().entries.map((entry) {
+                                                    return BarChartGroupData(
+                                                      x: entry.key,
+                                                      barRods: [
+                                                        BarChartRodData(
+                                                          toY: entry.value.value.toDouble(),
+                                                          color: entry.value.value > 0 ? AppTheme.primaryPurple : AppTheme.bgCardLight,
+                                                          width: 14,
+                                                          borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                                                        ),
+                                                      ],
+                                                    );
+                                                  }).toList(),
+                                                ),
+                                              ),
+                                      ),
+                                    ],
+                                  ),
+                                ).animate().fadeIn(delay: 100.ms),
+
+                                const SizedBox(height: 24),
+
+                                Container(
+                                  padding: const EdgeInsets.all(20),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.bgCard,
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(color: Colors.white.withOpacity(0.05)),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'توزيع المهام',
+                                        style: TextStyle(
+                                          color: AppTheme.textPrimary,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                      Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 130,
+                                            height: 130,
+                                            child: PieChart(
+                                              PieChartData(
+                                                sectionsSpace: 3,
+                                                centerSpaceRadius: 35,
+                                                sections: [
+                                                  PieChartSectionData(
+                                                    value: completed.toDouble(),
+                                                    color: AppTheme.accentGreen,
+                                                    radius: 28,
+                                                    title: '',
+                                                  ),
+                                                  PieChartSectionData(
+                                                    value: (total - completed).toDouble(),
+                                                    color: AppTheme.bgCardLight,
+                                                    radius: 28,
+                                                    title: '',
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ),
-                                          barGroups: [
-                                            _buildBar(0, 2, AppTheme.primaryPurple),
-                                            _buildBar(1, 4, AppTheme.primaryPurple),
-                                            _buildBar(2, 3, AppTheme.primaryPurple),
-                                            _buildBar(3, 5, AppTheme.accentPink),
-                                            _buildBar(4, 2, AppTheme.primaryPurple),
-                                            _buildBar(5, 4, AppTheme.primaryPurple),
-                                            _buildBar(6, 3, AppTheme.primaryPurple),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ).animate().fadeIn(delay: 100.ms),
-
-                              const SizedBox(height: 24),
-
-                              // Pie Chart
-                              Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.bgCard,
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(color: Colors.white.withOpacity(0.05)),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'توزيع المهام',
-                                      style: TextStyle(
-                                        color: AppTheme.textPrimary,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 20),
-                                    Row(
-                                      children: [
-                                        SizedBox(
-                                          width: 130,
-                                          height: 130,
-                                          child: PieChart(
-                                            PieChartData(
-                                              sectionsSpace: 3,
-                                              centerSpaceRadius: 35,
-                                              sections: [
-                                                PieChartSectionData(
-                                                  value: completed.toDouble(),
-                                                  color: AppTheme.accentGreen,
-                                                  radius: 28,
-                                                  title: '',
-                                                ),
-                                                PieChartSectionData(
-                                                  value: (total - completed).toDouble(),
-                                                  color: AppTheme.bgCardLight,
-                                                  radius: 28,
-                                                  title: '',
-                                                ),
+                                          const SizedBox(width: 28),
+                                          Expanded(
+                                            child: Column(
+                                              children: [
+                                                _buildLegend('مكتملة', completed.toString(), AppTheme.accentGreen),
+                                                const SizedBox(height: 12),
+                                                _buildLegend('متبقية', (total - completed).toString(), AppTheme.bgCardLight),
                                               ],
                                             ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 28),
-                                        Expanded(
-                                          child: Column(
-                                            children: [
-                                              _buildLegend('مكتملة', completed.toString(), AppTheme.accentGreen),
-                                              const SizedBox(height: 12),
-                                              _buildLegend('متبقية', (total - completed).toString(), AppTheme.bgCardLight),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ).animate().fadeIn(delay: 200.ms),
-                            ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ).animate().fadeIn(delay: 200.ms),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+              ),
             ),
           ),
         );
@@ -250,7 +271,7 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryCard(String title, String value, Color color) {
+  Widget _buildSummaryCard(String title, String value, Color color, IconData icon) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -267,7 +288,7 @@ class StatsScreen extends StatelessWidget {
               color: color.withOpacity(0.15),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(Icons.show_chart, color: color, size: 22),
+            child: Icon(icon, color: color, size: 22),
           ),
           const SizedBox(height: 10),
           Text(
@@ -288,20 +309,6 @@ class StatsScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  BarChartGroupData _buildBar(int x, double y, Color color) {
-    return BarChartGroupData(
-      x: x,
-      barRods: [
-        BarChartRodData(
-          toY: y,
-          color: color,
-          width: 14,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
-        ),
-      ],
     );
   }
 

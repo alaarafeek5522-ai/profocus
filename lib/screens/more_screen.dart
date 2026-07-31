@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
 import 'stats_screen.dart';
 import 'achievements_screen.dart';
@@ -111,7 +112,7 @@ class MoreScreen extends StatelessWidget {
                     );
                   },
                 ),
-              );
+              ).animate().fadeIn(delay: (index * 80).ms).slideX();
             },
           ),
         ),

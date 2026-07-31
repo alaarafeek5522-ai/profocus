@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
+import '../providers/task_provider.dart';
+import '../providers/note_provider.dart';
+import '../providers/achievement_provider.dart';
+import '../providers/settings_provider.dart';
+import 'onboarding_screen.dart';
 import 'main_navigation.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -15,6 +21,7 @@ class _SplashScreenState extends State<SplashScreen>
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -39,14 +46,34 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _controller.forward();
+    _loadData();
+  }
 
-    Future.delayed(const Duration(milliseconds: 3000), () {
-      if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const MainNavigation()),
-        );
-      }
-    });
+  Future<void> _loadData() async {
+    final taskProvider = context.read<TaskProvider>();
+    final noteProvider = context.read<NoteProvider>();
+    final achievementProvider = context.read<AchievementProvider>();
+    final settingsProvider = context.read<SettingsProvider>();
+
+    await Future.wait([
+      taskProvider.loadTasks(),
+      noteProvider.loadNotes(),
+      achievementProvider.loadAchievements(),
+      settingsProvider.loadSettings(),
+    ]);
+
+    await Future.delayed(const Duration(milliseconds: 1500));
+
+    if (mounted) {
+      setState(() => _isLoading = false);
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => settingsProvider.onboardingDone
+              ? const MainNavigation()
+              : const OnboardingScreen(),
+        ),
+      );
+    }
   }
 
   @override
@@ -70,7 +97,6 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Logo Circle
                     Container(
                       width: 120,
                       height: 120,
@@ -96,7 +122,6 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: 32),
-                    // App Name
                     const Text(
                       'ProFocus',
                       style: TextStyle(
@@ -107,7 +132,6 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // Tagline
                     const Text(
                       'ركز. حقق. تقدم.',
                       style: TextStyle(
@@ -117,7 +141,6 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: 48),
-                    // Loading Indicator
                     SizedBox(
                       width: 160,
                       child: LinearProgressIndicator(

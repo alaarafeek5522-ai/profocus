@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
@@ -21,7 +20,6 @@ class _TimerScreenState extends State<TimerScreen> {
   Widget build(BuildContext context) {
     return Consumer<TimerProvider>(
       builder: (context, timer, child) {
-        // If timer is running or paused, show timer view
         if (timer.totalSeconds != (_selectedHours * 3600 + _selectedMinutes * 60) && timer.totalSeconds > 0) {
           _showPicker = false;
         }
@@ -29,11 +27,18 @@ class _TimerScreenState extends State<TimerScreen> {
         return Scaffold(
           backgroundColor: AppTheme.bgDark,
           appBar: AppBar(
-            title: const Text('موقت التركيز'),
+            title: Text(timer.isRunning || !_showPicker ? 'جلسة ${timer.modeLabel}' : 'موقت التركيز'),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios),
               onPressed: () => Navigator.pop(context),
             ),
+            actions: [
+              if (!timer.isRunning && !_showPicker)
+                IconButton(
+                  icon: const Icon(Icons.settings),
+                  onPressed: () => _showTimerSettings(context, timer),
+                ),
+            ],
           ),
           body: SafeArea(
             child: Padding(
@@ -48,7 +53,6 @@ class _TimerScreenState extends State<TimerScreen> {
     );
   }
 
-  // Time Picker View
   Widget _buildPickerView(TimerProvider timer) {
     return Column(
       children: [
@@ -67,11 +71,9 @@ class _TimerScreenState extends State<TimerScreen> {
         ).animate().fadeIn(delay: 100.ms),
         const SizedBox(height: 40),
 
-        // Time Pickers
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Hours
             _buildTimeColumn(
               label: 'ساعات',
               value: _selectedHours,
@@ -92,7 +94,6 @@ class _TimerScreenState extends State<TimerScreen> {
               ),
             ),
             const SizedBox(width: 30),
-            // Minutes
             _buildTimeColumn(
               label: 'دقائق',
               value: _selectedMinutes,
@@ -108,23 +109,21 @@ class _TimerScreenState extends State<TimerScreen> {
 
         const SizedBox(height: 50),
 
-        // Quick Presets
         Wrap(
           spacing: 10,
           runSpacing: 10,
           alignment: WrapAlignment.center,
           children: [
-            _buildPresetChip('25 دقيقة', 0, 25),
-            _buildPresetChip('45 دقيقة', 0, 45),
-            _buildPresetChip('1 ساعة', 1, 0),
-            _buildPresetChip('2 ساعة', 2, 0),
-            _buildPresetChip('30 دقيقة', 0, 30),
+            _buildPresetChip('Pomodoro\n25 د', 0, 25),
+            _buildPresetChip('تركيز\n45 د', 0, 45),
+            _buildPresetChip('ساعة', 1, 0),
+            _buildPresetChip('ساعتين', 2, 0),
+            _buildPresetChip('30 د', 0, 30),
           ],
         ).animate().fadeIn(delay: 300.ms),
 
         const Spacer(),
 
-        // Start Button
         GestureDetector(
           onTap: () {
             final totalSeconds = _selectedHours * 3600 + _selectedMinutes * 60;
@@ -173,17 +172,68 @@ class _TimerScreenState extends State<TimerScreen> {
     );
   }
 
-  // Timer Running View
   Widget _buildTimerView(TimerProvider timer) {
-    final progress = timer.totalSeconds > 0 ? timer.seconds / timer.totalSeconds : 0.0;
+    final progress = timer.progress;
 
     return Column(
       children: [
-        // Timer Circle
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          decoration: BoxDecoration(
+            color: timer.modeColor.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: timer.modeColor.withOpacity(0.3)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                timer.mode == TimerMode.focus ? Icons.psychology : Icons.coffee,
+                color: timer.modeColor,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                timer.modeLabel,
+                style: TextStyle(
+                  color: timer.modeColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+        ).animate().fadeIn(),
+        const SizedBox(height: 20),
+
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(timer.totalSessions, (index) {
+            return Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: index < timer.completedSessions
+                    ? AppTheme.accentGreen
+                    : index == timer.completedSessions && timer.isRunning
+                        ? timer.modeColor
+                        : AppTheme.bgCardLight,
+                border: Border.all(
+                  color: index < timer.completedSessions
+                      ? AppTheme.accentGreen
+                      : AppTheme.textMuted.withOpacity(0.3),
+                ),
+              ),
+            );
+          }),
+        ).animate().fadeIn(delay: 100.ms),
+        const SizedBox(height: 30),
+
         Stack(
           alignment: Alignment.center,
           children: [
-            // Outer glow
             Container(
               width: 300,
               height: 300,
@@ -191,13 +241,12 @@ class _TimerScreenState extends State<TimerScreen> {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AppTheme.primaryPurple.withOpacity(0.2),
-                    AppTheme.primaryPurple.withOpacity(0.0),
+                    timer.modeColor.withOpacity(0.2),
+                    timer.modeColor.withOpacity(0.0),
                   ],
                 ),
               ),
             ),
-            // Progress ring
             SizedBox(
               width: 280,
               height: 280,
@@ -205,10 +254,9 @@ class _TimerScreenState extends State<TimerScreen> {
                 value: progress,
                 strokeWidth: 10,
                 backgroundColor: AppTheme.bgCardLight,
-                valueColor: const AlwaysStoppedAnimation(AppTheme.primaryPurple),
+                valueColor: AlwaysStoppedAnimation(timer.modeColor),
               ),
             ),
-            // Inner circle
             Container(
               width: 250,
               height: 250,
@@ -216,12 +264,12 @@ class _TimerScreenState extends State<TimerScreen> {
                 shape: BoxShape.circle,
                 color: AppTheme.bgCard,
                 border: Border.all(
-                  color: AppTheme.primaryPurple.withOpacity(0.3),
+                  color: timer.modeColor.withOpacity(0.3),
                   width: 2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.primaryPurple.withOpacity(0.15),
+                    color: timer.modeColor.withOpacity(0.15),
                     blurRadius: 30,
                     spreadRadius: 5,
                   ),
@@ -230,9 +278,9 @@ class _TimerScreenState extends State<TimerScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.psychology,
-                    color: AppTheme.accentOrange,
+                  Icon(
+                    timer.mode == TimerMode.focus ? Icons.psychology : Icons.coffee,
+                    color: timer.modeColor,
                     size: 36,
                   ),
                   const SizedBox(height: 12),
@@ -261,7 +309,6 @@ class _TimerScreenState extends State<TimerScreen> {
 
         const SizedBox(height: 40),
 
-        // Controls
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -286,13 +333,17 @@ class _TimerScreenState extends State<TimerScreen> {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppTheme.primaryPurple, AppTheme.accentPink],
+                  gradient: LinearGradient(
+                    colors: timer.isRunning
+                        ? [AppTheme.accentOrange, AppTheme.accentPink]
+                        : [AppTheme.primaryPurple, AppTheme.accentPink],
                   ),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.primaryPurple.withOpacity(0.4),
+                      color: timer.isRunning
+                          ? AppTheme.accentOrange.withOpacity(0.4)
+                          : AppTheme.primaryPurple.withOpacity(0.4),
                       blurRadius: 25,
                     ),
                   ],
@@ -306,11 +357,15 @@ class _TimerScreenState extends State<TimerScreen> {
             ),
             const SizedBox(width: 24),
             _buildControlButton(
-              icon: Icons.stop,
-              label: 'إيقاف',
+              icon: Icons.skip_next,
+              label: 'تخطي',
               onTap: () {
-                timer.reset();
-                setState(() => _showPicker = true);
+                if (timer.mode != TimerMode.focus) {
+                  timer.skipBreak();
+                } else {
+                  timer.reset();
+                  setState(() => _showPicker = true);
+                }
               },
             ),
           ],
@@ -318,7 +373,6 @@ class _TimerScreenState extends State<TimerScreen> {
 
         const Spacer(),
 
-        // Notification hint
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -332,10 +386,10 @@ class _TimerScreenState extends State<TimerScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppTheme.accentGreen.withOpacity(0.15),
+                  color: AppTheme.accentCyan.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.notifications_active, color: AppTheme.accentGreen),
+                child: const Icon(Icons.lightbulb, color: AppTheme.accentCyan),
               ),
               const SizedBox(width: 14),
               const Expanded(
@@ -343,14 +397,14 @@ class _TimerScreenState extends State<TimerScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'إشعار عند الانتهاء',
+                      'نصيحة',
                       style: TextStyle(
                         color: AppTheme.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
-                      'سيتم إشعارك عند انتهاء وقت التركيز',
+                      'خذ راحة قصيرة بعد كل 25 دقيقة تركيز لتحافظ على إنتاجيتك',
                       style: TextStyle(
                         color: AppTheme.textMuted,
                         fontSize: 12,
@@ -358,11 +412,6 @@ class _TimerScreenState extends State<TimerScreen> {
                     ),
                   ],
                 ),
-              ),
-              Switch(
-                value: true,
-                onChanged: (v) {},
-                activeColor: AppTheme.accentGreen,
               ),
             ],
           ),
@@ -453,9 +502,10 @@ class _TimerScreenState extends State<TimerScreen> {
         ),
         child: Text(
           label,
+          textAlign: TextAlign.center,
           style: TextStyle(
             color: isSelected ? Colors.white : AppTheme.textSecondary,
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
@@ -488,6 +538,99 @@ class _TimerScreenState extends State<TimerScreen> {
             style: const TextStyle(
               color: AppTheme.textMuted,
               fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showTimerSettings(BuildContext context, TimerProvider timer) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.bgCard,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppTheme.textMuted,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'إعدادات المؤقت',
+                style: TextStyle(
+                  color: AppTheme.textPrimary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 20),
+              _buildSettingRow('مدة التركيز', '25 دقيقة'),
+              _buildSettingRow('الراحة القصيرة', '5 دقائق'),
+              _buildSettingRow('الراحة الطويلة', '15 دقيقة'),
+              _buildSettingRow('عدد الجلسات', '4'),
+              const SizedBox(height: 20),
+              GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [AppTheme.primaryPurple, AppTheme.accentPink],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'تم',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSettingRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppTheme.textPrimary,
+              fontSize: 15,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppTheme.primaryPurple,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
