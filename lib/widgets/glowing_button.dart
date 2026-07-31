@@ -17,52 +17,46 @@ class GlowingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: isOutlined
-            ? null
-            : const LinearGradient(
-                colors: [AppTheme.primaryPurple, AppTheme.accentPink],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-        border: isOutlined
-            ? Border.all(color: AppTheme.primaryPurple, width: 2)
-            : null,
-        boxShadow: isOutlined
-            ? null
-            : [
-                BoxShadow(
-                  color: AppTheme.primaryPurple.withOpacity(0.4),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
+        decoration: BoxDecoration(
+          gradient: isOutlined
+              ? null
+              : const LinearGradient(
+                  colors: [AppTheme.primaryPurple, AppTheme.accentPink],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-              ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: Colors.white, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  text,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+          borderRadius: BorderRadius.circular(18),
+          border: isOutlined
+              ? Border.all(color: AppTheme.primaryPurple, width: 2)
+              : null,
+          boxShadow: isOutlined
+              ? null
+              : [
+                  BoxShadow(
+                    color: AppTheme.primaryPurple.withOpacity(0.4),
+                    blurRadius: 25,
+                    offset: const Offset(0, 10),
                   ),
-                ),
-              ],
+                ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 10),
+            Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

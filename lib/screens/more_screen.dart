@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import 'stats_screen.dart';
+import 'achievements_screen.dart';
+import 'focus_mode_screen.dart';
+import 'daily_quote_screen.dart';
+import 'settings_screen.dart';
+
+class MoreScreen extends StatelessWidget {
+  const MoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      {
+        'icon': Icons.bar_chart_rounded,
+        'label': 'الإحصائيات',
+        'subtitle': 'تتبع تقدمك',
+        'color': AppTheme.primaryPurple,
+        'screen': const StatsScreen()
+      },
+      {
+        'icon': Icons.emoji_events_rounded,
+        'label': 'الإنجازات',
+        'subtitle': 'تحدياتك',
+        'color': AppTheme.accentOrange,
+        'screen': const AchievementsScreen()
+      },
+      {
+        'icon': Icons.music_note_rounded,
+        'label': 'وضع التركيز',
+        'subtitle': 'أصوات للتركيز',
+        'color': AppTheme.accentCyan,
+        'screen': const FocusModeScreen()
+      },
+      {
+        'icon': Icons.format_quote_rounded,
+        'label': 'تحفيز يومي',
+        'subtitle': 'اقتباسات ملهمة',
+        'color': AppTheme.accentPink,
+        'screen': const DailyQuoteScreen()
+      },
+      {
+        'icon': Icons.settings_rounded,
+        'label': 'الإعدادات',
+        'subtitle': 'تخصيص التطبيق',
+        'color': AppTheme.textMuted,
+        'screen': const SettingsScreen()
+      },
+    ];
+
+    return Scaffold(
+      backgroundColor: AppTheme.bgDark,
+      appBar: AppBar(
+        title: const Text('المزيد'),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ListView.builder(
+            itemCount: items.length,
+            itemBuilder: (context, index) {
+              final item = items[index];
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: AppTheme.bgCard,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withOpacity(0.05)),
+                ),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                  leading: Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: (item['color'] as Color).withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      item['icon'] as IconData,
+                      color: item['color'] as Color,
+                      size: 24,
+                    ),
+                  ),
+                  title: Text(
+                    item['label'] as String,
+                    style: const TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                  subtitle: Text(
+                    item['subtitle'] as String,
+                    style: const TextStyle(
+                      color: AppTheme.textMuted,
+                      fontSize: 12,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_back_ios,
+                    color: AppTheme.textMuted,
+                    size: 16,
+                    textDirection: TextDirection.ltr,
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => item['screen'] as Widget),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

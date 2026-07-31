@@ -24,18 +24,13 @@ class CircularProgress extends StatelessWidget {
       radius: radius,
       lineWidth: lineWidth,
       percent: percent.clamp(0.0, 1.0),
-      center: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            centerText,
-            style: const TextStyle(
-              color: AppTheme.textPrimary,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
+      center: Text(
+        centerText,
+        style: const TextStyle(
+          color: AppTheme.textPrimary,
+          fontSize: 22,
+          fontWeight: FontWeight.bold,
+        ),
       ),
       footer: Padding(
         padding: const EdgeInsets.only(top: 8),
@@ -43,7 +38,7 @@ class CircularProgress extends StatelessWidget {
           subtitle,
           style: const TextStyle(
             color: AppTheme.textSecondary,
-            fontSize: 12,
+            fontSize: 11,
           ),
         ),
       ),

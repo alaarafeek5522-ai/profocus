@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  static const Color bgDark = Color(0xFF0D0D15);
-  static const Color bgCard = Color(0xFF1A1A2E);
-  static const Color bgCardLight = Color(0xFF252540);
-  static const Color primaryPurple = Color(0xFF8B5CF6);
-  static const Color primaryPurpleLight = Color(0xFFA78BFA);
+  static const Color bgDark = Color(0xFF0A0A14);
+  static const Color bgCard = Color(0xFF13132A);
+  static const Color bgCardLight = Color(0xFF1E1E3A);
+  static const Color primaryPurple = Color(0xFF7C3AED);
+  static const Color primaryPurpleLight = Color(0xFF8B5CF6);
   static const Color accentCyan = Color(0xFF06B6D4);
   static const Color accentPink = Color(0xFFEC4899);
   static const Color accentOrange = Color(0xFFF59E0B);
-  static const Color accentGreen = Color(0xFF10B981);
-  static const Color textPrimary = Color(0xFFF1F5F9);
+  static const Color accentGreen = Color(0xFF22C55E);
+  static const Color accentRed = Color(0xFFEF4444);
+  static const Color textPrimary = Color(0xFFF8FAFC);
   static const Color textSecondary = Color(0xFF94A3B8);
   static const Color textMuted = Color(0xFF64748B);
 
@@ -45,7 +46,7 @@ class AppTheme {
     cardTheme: CardThemeData(
       color: bgCard,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: bgDark,

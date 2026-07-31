@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
-import '../widgets/custom_card.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -12,12 +11,10 @@ class SettingsScreen extends StatelessWidget {
       backgroundColor: AppTheme.bgDark,
       appBar: AppBar(
         title: const Text('الإعدادات'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed: () {},
-          ),
-        ],
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       body: SafeArea(
         child: Padding(
@@ -25,41 +22,21 @@ class SettingsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Categories Grid
               Text(
-                'التصنيفات',
-                style: Theme.of(context).textTheme.titleLarge,
+                'الإعدادات العامة',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontSize: 18,
+                ),
               ).animate().fadeIn(),
 
               const SizedBox(height: 16),
 
-              GridView.count(
-                shrinkWrap: true,
-                crossAxisCount: 3,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.3,
-                children: [
-                  _buildCategoryCard('دراسة', Icons.school, AppTheme.primaryPurple, 12),
-                  _buildCategoryCard('أفكار', Icons.lightbulb, AppTheme.accentPink, 8),
-                  _buildCategoryCard('مشاريع', Icons.rocket_launch, AppTheme.accentOrange, 6),
-                  _buildCategoryCard('اقتباسات', Icons.format_quote, AppTheme.accentCyan, 10),
-                  _buildCategoryCard('كتب', Icons.menu_book, AppTheme.accentGreen, 7),
-                  _buildCategoryCard('أخرى', Icons.more_horiz, AppTheme.textMuted, 4),
-                ],
-              ).animate().fadeIn(delay: 100.ms),
-
-              const SizedBox(height: 24),
-
-              // Settings List
-              Text(
-                'الإعدادات السريعة',
-                style: Theme.of(context).textTheme.titleLarge,
-              ).animate().fadeIn(delay: 200.ms),
-
-              const SizedBox(height: 16),
-
-              CustomCard(
+              Container(
+                decoration: BoxDecoration(
+                  color: AppTheme.bgCard,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withOpacity(0.05)),
+                ),
                 child: Column(
                   children: [
                     _buildSettingItem(
@@ -68,14 +45,21 @@ class SettingsScreen extends StatelessWidget {
                       true,
                       (v) {},
                     ),
-                    const Divider(color: AppTheme.bgCardLight, height: 1),
+                    const Divider(color: AppTheme.bgCardLight, height: 1, indent: 16, endIndent: 16),
                     _buildSettingItem(
-                      Icons.dark_mode_outlined,
-                      'الوضع الذكي',
+                      Icons.timer_outlined,
+                      'إشعار انتهاء التركيز',
                       true,
                       (v) {},
                     ),
-                    const Divider(color: AppTheme.bgCardLight, height: 1),
+                    const Divider(color: AppTheme.bgCardLight, height: 1, indent: 16, endIndent: 16),
+                    _buildSettingItem(
+                      Icons.dark_mode_outlined,
+                      'الوضع الداكن',
+                      true,
+                      (v) {},
+                    ),
+                    const Divider(color: AppTheme.bgCardLight, height: 1, indent: 16, endIndent: 16),
                     _buildSettingItem(
                       Icons.language,
                       'لغة التطبيق',
@@ -83,7 +67,57 @@ class SettingsScreen extends StatelessWidget {
                       (v) {},
                       trailing: const Text(
                         'العربية',
-                        style: TextStyle(color: AppTheme.primaryPurple),
+                        style: TextStyle(
+                          color: AppTheme.primaryPurple,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ).animate().fadeIn(delay: 100.ms),
+
+              const SizedBox(height: 24),
+
+              Text(
+                'حول التطبيق',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontSize: 18,
+                ),
+              ).animate().fadeIn(delay: 200.ms),
+
+              const SizedBox(height: 16),
+
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppTheme.bgCard,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withOpacity(0.05)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info_outline, color: AppTheme.primaryPurple),
+                    SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ProFocus',
+                            style: TextStyle(
+                              color: AppTheme.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            'الإصدار 1.0.0',
+                            style: TextStyle(
+                              color: AppTheme.textMuted,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -96,39 +130,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCategoryCard(String label, IconData icon, Color color, int count) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.2)),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppTheme.textPrimary,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '$count ملاحظات',
-            style: const TextStyle(
-              color: AppTheme.textMuted,
-              fontSize: 10,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSettingItem(
     IconData icon,
     String label,
@@ -137,9 +138,17 @@ class SettingsScreen extends StatelessWidget {
     Widget? trailing,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: ListTile(
-        leading: Icon(icon, color: AppTheme.primaryPurple, size: 24),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: AppTheme.primaryPurple.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: AppTheme.primaryPurple, size: 22),
+        ),
         title: Text(
           label,
           style: const TextStyle(

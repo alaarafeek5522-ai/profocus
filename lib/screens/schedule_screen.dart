@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
-import '../widgets/custom_card.dart';
 
 class ScheduleScreen extends StatelessWidget {
   const ScheduleScreen({super.key});
@@ -11,7 +10,7 @@ class ScheduleScreen extends StatelessWidget {
     final scheduleItems = [
       {'time': '10:00', 'title': 'مراجعة الرياضيات', 'duration': '60 دقيقة', 'isDone': true, 'icon': Icons.calculate},
       {'time': '11:30', 'title': 'حل تمارين الفيزياء', 'duration': '60 دقيقة', 'isDone': true, 'icon': Icons.science},
-      {'time': '01:30', 'title': 'استراحة وغداء', 'duration': '45 دقيقة', 'isDone': false, 'icon': Icons.restaurant},
+      {'time': '01:30', 'title': 'استراحة وغداء', 'duration': '45 دقيقة', 'isDone': false, 'icon': Icons.restaurant, 'isBreak': true},
       {'time': '02:30', 'title': 'قراءة الفصل الثالث', 'duration': '60 دقيقة', 'isDone': false, 'icon': Icons.menu_book},
       {'time': '04:00', 'title': 'ملخص درس التاريخ', 'duration': '45 دقيقة', 'isDone': false, 'icon': Icons.history},
       {'time': '06:00', 'title': 'ممارسة الرياضة', 'duration': '30 دقيقة', 'isDone': false, 'icon': Icons.fitness_center},
@@ -21,6 +20,10 @@ class ScheduleScreen extends StatelessWidget {
       backgroundColor: AppTheme.bgDark,
       appBar: AppBar(
         title: const Text('خطة اليوم'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () => Navigator.pop(context),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.calendar_today_outlined),
@@ -34,7 +37,13 @@ class ScheduleScreen extends StatelessWidget {
           child: Column(
             children: [
               // Date Header
-              CustomCard(
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppTheme.bgCard,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withOpacity(0.05)),
+                ),
                 child: Column(
                   children: [
                     const Text(
@@ -63,17 +72,14 @@ class ScheduleScreen extends StatelessWidget {
 
               // Motivation Banner
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2D1B4E), Color(0xFF1A1A2E)],
-                  ),
                   image: DecorationImage(
                     image: const NetworkImage('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400'),
                     fit: BoxFit.cover,
                     colorFilter: ColorFilter.mode(
-                      Colors.black.withOpacity(0.5),
+                      Colors.black.withOpacity(0.55),
                       BlendMode.darken,
                     ),
                   ),
@@ -85,10 +91,11 @@ class ScheduleScreen extends StatelessWidget {
                       'لا تتوقف عندما تتعب.',
                       style: TextStyle(
                         color: AppTheme.accentOrange,
-                        fontSize: 16,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    SizedBox(height: 4),
                     Text(
                       'توقف عندما تنتهي.',
                       style: TextStyle(
@@ -116,6 +123,7 @@ class ScheduleScreen extends StatelessWidget {
                       item['isDone'] as bool,
                       item['icon'] as IconData,
                       index == scheduleItems.length - 1,
+                      isBreak: item['isBreak'] as bool? ?? false,
                     ).animate().fadeIn(delay: (index * 100).ms).slideX();
                   },
                 ),
@@ -124,21 +132,39 @@ class ScheduleScreen extends StatelessWidget {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        backgroundColor: AppTheme.primaryPurple,
-        child: const Icon(Icons.add, color: Colors.white),
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppTheme.primaryPurple, AppTheme.accentPink],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppTheme.primaryPurple.withOpacity(0.4),
+              blurRadius: 20,
+            ),
+          ],
+        ),
+        child: FloatingActionButton(
+          onPressed: () {},
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: const Icon(Icons.add, color: Colors.white),
+        ),
       ),
     );
   }
 
   Widget _buildDayItem(String day, String label, bool isSelected) {
     return Container(
-      width: 48,
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      width: 52,
+      padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
         color: isSelected ? AppTheme.primaryPurple : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
+        border: isSelected
+            ? null
+            : Border.all(color: Colors.white.withOpacity(0.08)),
       ),
       child: Column(
         children: [
@@ -169,8 +195,9 @@ class ScheduleScreen extends StatelessWidget {
     String duration,
     bool isDone,
     IconData icon,
-    bool isLast,
-  ) {
+    bool isLast, {
+    bool isBreak = false,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -191,46 +218,60 @@ class ScheduleScreen extends StatelessWidget {
         Column(
           children: [
             Container(
-              width: 12,
-              height: 12,
+              width: 14,
+              height: 14,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDone ? AppTheme.accentGreen : AppTheme.primaryPurple,
+                color: isDone ? AppTheme.accentGreen : (isBreak ? AppTheme.accentOrange : AppTheme.primaryPurple),
                 border: Border.all(
                   color: AppTheme.bgDark,
-                  width: 2,
+                  width: 3,
                 ),
               ),
             ),
             if (!isLast)
               Container(
                 width: 2,
-                height: 60,
+                height: 70,
                 color: isDone
                     ? AppTheme.accentGreen.withOpacity(0.3)
-                    : AppTheme.primaryPurple.withOpacity(0.3),
+                    : AppTheme.bgCardLight,
               ),
           ],
         ),
 
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
 
         // Content
         Expanded(
           child: Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(14),
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppTheme.bgCard,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: isDone
                     ? AppTheme.accentGreen.withOpacity(0.2)
-                    : Colors.white.withOpacity(0.05),
+                    : (isBreak ? AppTheme.accentOrange.withOpacity(0.2) : Colors.white.withOpacity(0.05)),
               ),
             ),
             child: Row(
               children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: (isDone ? AppTheme.accentGreen : (isBreak ? AppTheme.accentOrange : AppTheme.primaryPurple)).withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: isDone ? AppTheme.accentGreen : (isBreak ? AppTheme.accentOrange : AppTheme.primaryPurple),
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,11 +298,19 @@ class ScheduleScreen extends StatelessWidget {
                   ),
                 ),
                 if (isDone)
-                  const Icon(Icons.check_circle, color: AppTheme.accentGreen, size: 24)
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: const BoxDecoration(
+                      color: AppTheme.accentGreen,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.check, color: Colors.white, size: 16),
+                  )
                 else
                   Container(
-                    width: 24,
-                    height: 24,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(color: AppTheme.textMuted),

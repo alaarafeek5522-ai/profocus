@@ -12,21 +12,18 @@ class DailyQuoteScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Background Image
           Container(
             decoration: BoxDecoration(
               image: DecorationImage(
                 image: const NetworkImage('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800'),
                 fit: BoxFit.cover,
                 colorFilter: ColorFilter.mode(
-                  Colors.black.withOpacity(0.6),
+                  Colors.black.withOpacity(0.65),
                   BlendMode.darken,
                 ),
               ),
             ),
           ),
-
-          // Content
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -41,13 +38,10 @@ class DailyQuoteScreen extends StatelessWidget {
                       const Spacer(),
                     ],
                   ),
-
                   const Spacer(),
-
-                  // Quote Icon
                   Container(
-                    width: 60,
-                    height: 60,
+                    width: 64,
+                    height: 64,
                     decoration: BoxDecoration(
                       color: AppTheme.accentOrange.withOpacity(0.2),
                       shape: BoxShape.circle,
@@ -58,41 +52,34 @@ class DailyQuoteScreen extends StatelessWidget {
                       size: 32,
                     ),
                   ).animate().scale(delay: 200.ms),
-
-                  const SizedBox(height: 32),
-
-                  // Quote Text
+                  const SizedBox(height: 36),
                   Text(
                     'كل يوم هو فرصة جديدة\nلتصبح نسخة أفضل من نفسك.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: Colors.white,
-                      fontSize: 24,
-                      height: 1.6,
+                      fontSize: 26,
+                      height: 1.7,
+                      fontWeight: FontWeight.bold,
                     ),
                   ).animate().fadeIn(delay: 400.ms).slideY(),
-
-                  const SizedBox(height: 24),
-
-                  // Author
+                  const SizedBox(height: 28),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                     decoration: BoxDecoration(
                       color: AppTheme.accentOrange.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Text(
-                      'تخيير الاقتباس ✨',
+                      'تحفيز يومي ✨',
                       style: TextStyle(
                         color: AppTheme.accentOrange,
                         fontWeight: FontWeight.w600,
+                        fontSize: 14,
                       ),
                     ),
                   ).animate().fadeIn(delay: 600.ms),
-
                   const Spacer(),
-
-                  // Dots
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -102,7 +89,6 @@ class DailyQuoteScreen extends StatelessWidget {
                       _buildDot(false),
                     ],
                   ).animate().fadeIn(delay: 800.ms),
-
                   const SizedBox(height: 40),
                 ],
               ),
@@ -114,9 +100,10 @@ class DailyQuoteScreen extends StatelessWidget {
   }
 
   Widget _buildDot(bool isActive) {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.symmetric(horizontal: 4),
-      width: isActive ? 24 : 8,
+      width: isActive ? 28 : 8,
       height: 8,
       decoration: BoxDecoration(
         color: isActive ? AppTheme.primaryPurple : AppTheme.textMuted,

@@ -8,6 +8,7 @@ class CustomCard extends StatelessWidget {
   final double? height;
   final VoidCallback? onTap;
   final Color? color;
+  final Gradient? gradient;
 
   const CustomCard({
     super.key,
@@ -17,6 +18,7 @@ class CustomCard extends StatelessWidget {
     this.height,
     this.onTap,
     this.color,
+    this.gradient,
   });
 
   @override
@@ -29,15 +31,9 @@ class CustomCard extends StatelessWidget {
         padding: padding ?? const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: color ?? AppTheme.bgCard,
+          gradient: gradient,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: Colors.white.withOpacity(0.05)),
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.primaryPurple.withOpacity(0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: child,
       ),
